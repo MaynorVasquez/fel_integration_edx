@@ -4,72 +4,50 @@ app_publisher = "Maynor Vasquez"
 app_description = "Desarrollo para certificación FEL con EDX Guatemala"
 app_email = "vasquez158@gmail.com"
 app_license = "mit"
+app_home = "/desk/factura-electronica-edx"
+
+required_apps = ["erpnext"]
+
+add_to_apps_screen = [
+	{
+		"name": app_name,
+		"logo": "/assets/frappe/images/frappe-favicon.svg",
+		"title": app_title,
+		"route": app_home,
+		"sequence_id": 20,
+	}
+]
 
 
-doc_events = {
-    "Sales Invoice": {
-        "on_submit": "fel_integration_edx.fel_factura.a_ejecutar_funcion.enviar_xml"
-    }
-}
+doc_events = {"Sales Invoice": {"on_submit": "fel_integration_edx.fel_factura.a_ejecutar_funcion.enviar_xml"}}
 
 fixtures = [
-    {
-        "doctype": "Property Setter",
-        "filters": [
-            ["doc_type", "in", ["Sales Invoice"]]
-        ]
-    },
-    {
-        "doctype": "Custom Field",
-        "filters": [
-            ["name", "in", [
-                "Sales Invoice-custom_uuid",
-                "Sales Invoice-custom_serie",
-                "Sales Invoice-custom_numero",
-                "Sales Invoice-custom_fecha",
-                "Sales Invoice-custom_direccion_establecimiento",
-                "Sales Invoice-custom_establecimiento",
-                "POS Profile-custom_establecimiento_fel",
-                "POS Profile-custom_serie_sap"
-            ]]
-        ]
-    },
-    {
-        "doctype": "Print Format",
-        "filters": [
-            ["name", "in", ["POS YAESTA Tienda"]],
-            ["name", "in", ["POS Factura de venta"]]
-        ]
-    },
-    {
-        "doctype": "Workspace",
-        "filters": [
-            ["name", "in", ["Factura Electronica EDX"]]
-        ]
-    },
-    {
-        "dt": "FEL Integration"
-    },
-    {
-        "dt": "FEL Series Electronicas"
-    }    
+	{
+		"doctype": "Custom Field",
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Sales Invoice-custom_uuid",
+					"Sales Invoice-custom_serie",
+					"Sales Invoice-custom_numero",
+					"Sales Invoice-custom_fecha",
+					"Sales Invoice-custom_direccion_establecimiento",
+					"Sales Invoice-custom_establecimiento",
+					"POS Profile-custom_establecimiento_fel",
+					"POS Profile-custom_serie_sap",
+				],
+			]
+		],
+	},
+	{"doctype": "Workspace", "filters": [["name", "in", ["Factura Electronica EDX"]]]},
+	{"dt": "FEL Integration"},
+	{"dt": "FEL Series Electronicas"},
 ]
 
 # Apps
 # ------------------
-
-# required_apps = []
-
-# Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "fel_integration_edx",
-# 		"logo": "/assets/fel_integration_edx/logo.png",
-# 		"title": "Integracion FEL",
-# 		"route": "/fel_integration_edx",
-# 		"has_permission": "fel_integration_edx.api.permission.has_app_permission"
-# 	}
-# ]
 
 # Includes in <head>
 # ------------------
@@ -291,4 +269,3 @@ fixtures = [
 # default_log_clearing_doctypes = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
-

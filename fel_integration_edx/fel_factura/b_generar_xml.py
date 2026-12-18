@@ -1,79 +1,80 @@
-import frappe
-from frappe import _
-from fel_integration_edx.config.fel_datos_certificacion import get_fel_config
-from fel_integration_edx.config.fel_series_electronicas import get_fel_serie
-from frappe.utils import now_datetime, strip_html
 import os
 
+import frappe
+from frappe import _
+from frappe.utils import now_datetime, strip_html
+
+from fel_integration_edx.config.fel_datos_certificacion import get_fel_config
+from fel_integration_edx.config.fel_series_electronicas import get_fel_serie
 
 
 def generar_xml_dte(sales_invoice_doc):
-    
-    fel_conf = get_fel_config()
 
-    doc = frappe.get_doc("Sales Invoice", sales_invoice_doc)
-    # 2. Obtener el nombre del perfil POS desde la factura
-    pos_profile_name = doc.pos_profile
-    # 3. Obtener el POS Profile completo
-    pos_profile_doc = frappe.get_doc("POS Profile", pos_profile_name)
-    # 4. Leer el campo custom_establecimiento_fel
-    establecimiento = pos_profile_doc.custom_establecimiento_fel
+	fel_conf = get_fel_config()
 
-    # 2. Obtener el código de cliente
-    customer_code = doc.customer
-    # 3. Obtener el Customer
-    customer_doc = frappe.get_doc("Customer", customer_code)
-    # 4. Obtener el campo custom_nit
-    nit_cliente = customer_doc.tax_id or "CF"
-    # 5 Obtienen el codigo del cliente 
-    cardcode = customer_doc.custom_cardcode
+	doc = frappe.get_doc("Sales Invoice", sales_invoice_doc)
+	# 2. Obtener el nombre del perfil POS desde la factura
+	pos_profile_name = doc.pos_profile
+	if not pos_profile_name:
+		frappe.throw(_("La factura {0} no tiene un perfil POS configurado.").format(doc.name))
+	# 3. Obtener el POS Profile completo
+	pos_profile_doc = frappe.get_doc("POS Profile", pos_profile_name)
+	# 4. Leer el campo custom_establecimiento_fel
+	establecimiento = pos_profile_doc.custom_establecimiento_fel
 
-    # obtener serie
-    serie_data = get_fel_serie("FCAM - Factura cambiaria", establecimiento)
+	# 2. Obtener el código de cliente
+	customer_code = doc.customer
+	# 3. Obtener el Customer
+	customer_doc = frappe.get_doc("Customer", customer_code)
+	# 4. Obtener el campo custom_nit
+	nit_cliente = customer_doc.tax_id or "CF"
+	# 5 Obtienen el codigo del cliente
+	cardcode = customer_doc.get("custom_cardcode") or customer_code
 
-    # fecha con zona horaria y sin microsegundos
-    fecha_emision = now_datetime().strftime("%Y-%m-%dT%H:%M:%S-06:00")
+	# obtener serie
+	serie_data = get_fel_serie("FCAM - Factura cambiaria", establecimiento)
 
-    nombre_cliente = doc.customer_name
-    total_factura = "%.6f" % float(doc.grand_total)
-    currency = doc.currency
+	# fecha con zona horaria y sin microsegundos
+	fecha_emision = now_datetime().strftime("%Y-%m-%dT%H:%M:%S-06:00")
 
+	nombre_cliente = doc.customer_name
+	total_factura = f"{float(doc.grand_total):.6f}"
+	currency = doc.currency
 
-    # 1. Tomar la dirección completa con HTML
-    direccion_raw = doc.address_display or ""
-    # 2. Limpiar etiquetas HTML
-    direccion_clean = strip_html(direccion_raw).strip()
-    # 3. Separar por saltos de línea
-    partes = direccion_clean.split("\n")
-    # 4. Asignar a variables según el orden
-    direccion = partes[0] if len(partes) > 0 else "Ciudad"
-    municipio  = partes[1] if len(partes) > 1 else "Guatemala"
-    departamento = partes[2] if len(partes) > 2 else "Guatemala"
-    direccion = direccion or "Ciudad"
-    municipio = municipio or "Guatemala"
-    departamento = departamento or "Guatemala"
+	# 1. Tomar la dirección completa con HTML
+	direccion_raw = doc.address_display or ""
+	# 2. Limpiar etiquetas HTML
+	direccion_clean = strip_html(direccion_raw).strip()
+	# 3. Separar por saltos de línea
+	partes = direccion_clean.split("\n")
+	# 4. Asignar a variables según el orden
+	direccion = partes[0] if len(partes) > 0 else "Ciudad"
+	municipio = partes[1] if len(partes) > 1 else "Guatemala"
+	departamento = partes[2] if len(partes) > 2 else "Guatemala"
+	direccion = direccion or "Ciudad"
+	municipio = municipio or "Guatemala"
+	departamento = departamento or "Guatemala"
 
-    # items
-    items_xml = ""
-    linea = 1
-    for item in doc.items:
-        cantidad = float(item.qty)
-        precio_unitario = float(item.price_list_rate)
-        total = float(item.amount)
-        descuento = float(item.discount_amount)
-        descuento_total = "%.6f" % (descuento * cantidad)
-        
-        # según estándar:
-        precio_linea = "%.6f" % (precio_unitario * cantidad)
-        
-        base = total / 1.12
-        impuesto = total - base
-        
-        monto_gravable = "%.6f" % base
-        monto_impuesto = "%.6f" % impuesto
+	# items
+	items_xml = ""
+	linea = 1
+	for item in doc.items:
+		cantidad = float(item.qty)
+		precio_unitario = float(item.price_list_rate)
+		total = float(item.amount)
+		descuento = float(item.discount_amount)
+		descuento_total = "%.6f" % (descuento * cantidad)
 
+		# según estándar:
+		precio_linea = "%.6f" % (precio_unitario * cantidad)
 
-        items_xml += f"""
+		base = total / 1.12
+		impuesto = total - base
+
+		monto_gravable = f"{base:.6f}"
+		monto_impuesto = f"{impuesto:.6f}"
+
+		items_xml += f"""
         <dte:Item NumeroLinea="{linea}" BienOServicio="B">
             <dte:Cantidad>{cantidad}</dte:Cantidad>
             <dte:UnidadMedida>UNI</dte:UnidadMedida>
@@ -107,16 +108,16 @@ def generar_xml_dte(sales_invoice_doc):
             <dte:personalizado15/>
         </dte:Item>
         """
-        linea += 1
-    
-        # validación para mínimo un ítem
-    if not items_xml.strip():
-        frappe.throw(_("El documento no tiene ítems válidos para generar FEL."))
+		linea += 1
 
-    total_impuestos = "%.6f" % (float(total_factura) - float(float(total_factura) / 1.12))
+		# validación para mínimo un ítem
+	if not items_xml.strip():
+		frappe.throw(_("El documento no tiene ítems válidos para generar FEL."))
 
-    # complementos (FCAM)
-    complementos_xml = f"""
+	total_impuestos = "%.6f" % (float(total_factura) - float(float(total_factura) / 1.12))
+
+	# complementos (FCAM)
+	complementos_xml = f"""
         <dte:Complementos>
             <dte:Complemento  NombreComplemento="GT_Complemento_Cambiaria.xsd" URIComplemento="http://www.sat.gob.gt/dte/fel/CompCambiaria/0.2.0">
                 <cfc:AbonosFacturaCambiaria Version="1">
@@ -130,9 +131,9 @@ def generar_xml_dte(sales_invoice_doc):
         </dte:Complementos>
     """
 
-    # armar XML
-    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<dte:GTDocumento 
+	# armar XML
+	xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<dte:GTDocumento
     xmlns:dte="http://www.sat.gob.gt/dte/fel/0.2.0"
     xmlns:cfc="http://www.sat.gob.gt/dte/fel/CompCambiaria/0.2.0"
     xmlns:cno="http://www.sat.gob.gt/face2/ComplementoReferenciaNota/0.2.0"
@@ -144,17 +145,17 @@ def generar_xml_dte(sales_invoice_doc):
   <dte:SAT ClaseDocumento="dte">
     <dte:DTE ID="DatosCertificados">
       <dte:DatosEmision ID="DatosEmision">
-        <dte:DatosGenerales Tipo="{serie_data['tipo_documento'].split("-")[0].strip()}" FechaHoraEmision="{fecha_emision}" CodigoMoneda="{currency}"/>
-        <dte:Emisor NITEmisor="{fel_conf['nit_emisor']}" NombreEmisor="{fel_conf['razon_social']}" CodigoEstablecimiento="{serie_data['establecimiento']}" NombreComercial="{fel_conf['nombre_comercial']}" CorreoEmisor="{fel_conf['correo_emisor']}" AfiliacionIVA="{fel_conf['afiliacion_iva'].split("-")[0].strip()}"> 
+        <dte:DatosGenerales Tipo="{serie_data["tipo_documento"].split("-")[0].strip()}" FechaHoraEmision="{fecha_emision}" CodigoMoneda="{currency}"/>
+        <dte:Emisor NITEmisor="{fel_conf["nit_emisor"]}" NombreEmisor="{fel_conf["razon_social"]}" CodigoEstablecimiento="{serie_data["establecimiento"]}" NombreComercial="{fel_conf["nombre_comercial"]}" CorreoEmisor="{fel_conf["correo_emisor"]}" AfiliacionIVA="{fel_conf["afiliacion_iva"].split("-")[0].strip()}">
           <dte:DireccionEmisor>
-            <dte:Direccion>{serie_data['direccion']}</dte:Direccion>
-            <dte:CodigoPostal>{serie_data['codigo_postal']}</dte:CodigoPostal>
-            <dte:Municipio>{serie_data['municipio'].upper()}</dte:Municipio>
-            <dte:Departamento>{serie_data['departamento'].upper()}</dte:Departamento>
-            <dte:Pais>{fel_conf['pais']}</dte:Pais>
+            <dte:Direccion>{serie_data["direccion"]}</dte:Direccion>
+            <dte:CodigoPostal>{serie_data["codigo_postal"]}</dte:CodigoPostal>
+            <dte:Municipio>{serie_data["municipio"].upper()}</dte:Municipio>
+            <dte:Departamento>{serie_data["departamento"].upper()}</dte:Departamento>
+            <dte:Pais>{fel_conf["pais"]}</dte:Pais>
           </dte:DireccionEmisor>
         </dte:Emisor>
-        <dte:Receptor IDReceptor="{nit_cliente}" NombreReceptor="{nombre_cliente}" CorreoReceptor="{doc.contact_email or 'no-definido@correo.com'}">
+        <dte:Receptor IDReceptor="{nit_cliente}" NombreReceptor="{nombre_cliente}" CorreoReceptor="{doc.contact_email or "no-definido@correo.com"}">
           <dte:DireccionReceptor>
             <dte:Direccion>{direccion}</dte:Direccion>
             <dte:CodigoPostal>01010</dte:CodigoPostal>
@@ -204,4 +205,4 @@ def generar_xml_dte(sales_invoice_doc):
   </dte:SAT>
 </dte:GTDocumento>
 """
-    return xml
+	return xml
