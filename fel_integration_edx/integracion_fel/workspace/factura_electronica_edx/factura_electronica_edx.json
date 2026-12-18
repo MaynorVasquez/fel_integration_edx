@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"tCK65oRnyW\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Factura Electronica EDX Guatemala</span>\",\"col\":12}},{\"id\":\"2wrkhAXBcD\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"rR06VkUKO_\",\"type\":\"card\",\"data\":{\"card_name\":\"Configuraci\u00f3n\",\"col\":4}},{\"id\":\"8_kiOkZKnP\",\"type\":\"card\",\"data\":{\"card_name\":\"Logs\",\"col\":4}}]",
+ "content": "[{\"id\":\"tCK65oRnyW\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Factura Electronica EDX Guatemala</span>\",\"col\":12}},{\"id\":\"2wrkhAXBcD\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"rR06VkUKO_\",\"type\":\"card\",\"data\":{\"card_name\":\"Configuración\",\"col\":4}},{\"id\":\"8_kiOkZKnP\",\"type\":\"card\",\"data\":{\"card_name\":\"Logs\",\"col\":4}}]",
  "creation": "2025-08-26 15:43:06.883286",
  "custom_blocks": [],
  "docstatus": 0,
@@ -35,7 +35,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Configuraci\u00f3n",
+   "label": "Configuración",
    "link_count": 3,
    "link_type": "DocType",
    "onboard": 0,
@@ -72,7 +72,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-09-04 12:52:30.221177",
+ "modified": "2026-12-18 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Integracion FEL",
  "name": "Factura Electronica EDX",
@@ -85,5 +85,6 @@
  "sequence_id": 25.0,
  "shortcuts": [],
  "title": "Factura Electronica EDX",
- "type": "Workspace"
+ "type": "Workspace",
+ "app": "fel_integration_edx"
 }

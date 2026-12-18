@@ -4,7 +4,7 @@ app_publisher = "Maynor Vasquez"
 app_description = "Desarrollo para certificación FEL con EDX Guatemala"
 app_email = "vasquez158@gmail.com"
 app_license = "mit"
-app_home = "/desk/factura-electronica-edx"
+app_home = "/desk/integracion-fel/factura-electronica-edx"
 
 required_apps = ["erpnext"]
 
@@ -15,6 +15,7 @@ add_to_apps_screen = [
 		"title": app_title,
 		"route": app_home,
 		"sequence_id": 20,
+		"has_permission": "fel_integration_edx.permissions.has_app_permission",
 	}
 ]
 
