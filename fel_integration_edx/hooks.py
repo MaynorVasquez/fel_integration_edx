@@ -41,7 +41,6 @@ fixtures = [
 			]
 		],
 	},
-	{"doctype": "Workspace", "filters": [["name", "in", ["Factura Electronica EDX"]]]},
 	{"dt": "FEL Integration"},
 	{"dt": "FEL Series Electronicas"},
 ]

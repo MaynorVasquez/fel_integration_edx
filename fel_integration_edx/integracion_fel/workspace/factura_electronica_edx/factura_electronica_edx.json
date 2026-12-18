@@ -84,5 +84,6 @@
  "roles": [],
  "sequence_id": 25.0,
  "shortcuts": [],
- "title": "Factura Electronica EDX"
+ "title": "Factura Electronica EDX",
+ "type": "Workspace"
 }
