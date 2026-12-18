@@ -1,4 +1,5 @@
 import os
+from xml.sax.saxutils import escape, quoteattr
 
 import frappe
 from frappe import _
@@ -6,6 +7,14 @@ from frappe.utils import now_datetime, strip_html
 
 from fel_integration_edx.config.fel_datos_certificacion import get_fel_config
 from fel_integration_edx.config.fel_series_electronicas import get_fel_serie
+
+
+def _xml_text(value):
+	return escape(str(value or ""))
+
+
+def _xml_attr(value):
+	return quoteattr(str(value or ""))
 
 
 def generar_xml_dte(sales_invoice_doc):
@@ -78,7 +87,7 @@ def generar_xml_dte(sales_invoice_doc):
         <dte:Item NumeroLinea="{linea}" BienOServicio="B">
             <dte:Cantidad>{cantidad}</dte:Cantidad>
             <dte:UnidadMedida>UNI</dte:UnidadMedida>
-            <dte:Descripcion>{item.item_name}</dte:Descripcion>
+			<dte:Descripcion>{_xml_text(item.item_name)}</dte:Descripcion>
             <dte:PrecioUnitario>{precio_unitario}</dte:PrecioUnitario>
             <dte:Precio>{precio_linea}</dte:Precio>
             <dte:Descuento>{descuento_total}</dte:Descuento>
@@ -91,9 +100,9 @@ def generar_xml_dte(sales_invoice_doc):
                 </dte:Impuesto>
             </dte:Impuestos>
             <dte:Total>{total}</dte:Total>
-            <dte:personalizado1>{item.item_code or ""}</dte:personalizado1>
-            <dte:personalizado2>{item.item_name or ""}</dte:personalizado2>
-            <dte:personalizado3>{item.stock_uom or ""}</dte:personalizado3>
+			<dte:personalizado1>{_xml_text(item.item_code)}</dte:personalizado1>
+			<dte:personalizado2>{_xml_text(item.item_name)}</dte:personalizado2>
+			<dte:personalizado3>{_xml_text(item.stock_uom)}</dte:personalizado3>
             <dte:personalizado4/>
             <dte:personalizado5/>
             <dte:personalizado6/>
@@ -145,22 +154,22 @@ def generar_xml_dte(sales_invoice_doc):
   <dte:SAT ClaseDocumento="dte">
     <dte:DTE ID="DatosCertificados">
       <dte:DatosEmision ID="DatosEmision">
-        <dte:DatosGenerales Tipo="{serie_data["tipo_documento"].split("-")[0].strip()}" FechaHoraEmision="{fecha_emision}" CodigoMoneda="{currency}"/>
-        <dte:Emisor NITEmisor="{fel_conf["nit_emisor"]}" NombreEmisor="{fel_conf["razon_social"]}" CodigoEstablecimiento="{serie_data["establecimiento"]}" NombreComercial="{fel_conf["nombre_comercial"]}" CorreoEmisor="{fel_conf["correo_emisor"]}" AfiliacionIVA="{fel_conf["afiliacion_iva"].split("-")[0].strip()}">
+		<dte:DatosGenerales Tipo={_xml_attr(serie_data["tipo_documento"].split("-")[0].strip())} FechaHoraEmision={_xml_attr(fecha_emision)} CodigoMoneda={_xml_attr(currency)}/>
+		<dte:Emisor NITEmisor={_xml_attr(fel_conf["nit_emisor"])} NombreEmisor={_xml_attr(fel_conf["razon_social"])} CodigoEstablecimiento={_xml_attr(serie_data["establecimiento"])} NombreComercial={_xml_attr(fel_conf["nombre_comercial"])} CorreoEmisor={_xml_attr(fel_conf["correo_emisor"])} AfiliacionIVA={_xml_attr(fel_conf["afiliacion_iva"].split("-")[0].strip())}>
           <dte:DireccionEmisor>
-            <dte:Direccion>{serie_data["direccion"]}</dte:Direccion>
-            <dte:CodigoPostal>{serie_data["codigo_postal"]}</dte:CodigoPostal>
-            <dte:Municipio>{serie_data["municipio"].upper()}</dte:Municipio>
-            <dte:Departamento>{serie_data["departamento"].upper()}</dte:Departamento>
-            <dte:Pais>{fel_conf["pais"]}</dte:Pais>
+			<dte:Direccion>{_xml_text(serie_data["direccion"])}</dte:Direccion>
+			<dte:CodigoPostal>{_xml_text(serie_data["codigo_postal"])}</dte:CodigoPostal>
+			<dte:Municipio>{_xml_text(serie_data["municipio"].upper())}</dte:Municipio>
+			<dte:Departamento>{_xml_text(serie_data["departamento"].upper())}</dte:Departamento>
+			<dte:Pais>{_xml_text(fel_conf["pais"])}</dte:Pais>
           </dte:DireccionEmisor>
         </dte:Emisor>
-        <dte:Receptor IDReceptor="{nit_cliente}" NombreReceptor="{nombre_cliente}" CorreoReceptor="{doc.contact_email or "no-definido@correo.com"}">
+		<dte:Receptor IDReceptor={_xml_attr(nit_cliente)} NombreReceptor={_xml_attr(nombre_cliente)} CorreoReceptor={_xml_attr(doc.contact_email or "no-definido@correo.com")}>
           <dte:DireccionReceptor>
-            <dte:Direccion>{direccion}</dte:Direccion>
+			<dte:Direccion>{_xml_text(direccion)}</dte:Direccion>
             <dte:CodigoPostal>01010</dte:CodigoPostal>
-            <dte:Municipio>{municipio}</dte:Municipio>
-            <dte:Departamento>{departamento}</dte:Departamento>
+			<dte:Municipio>{_xml_text(municipio)}</dte:Municipio>
+			<dte:Departamento>{_xml_text(departamento)}</dte:Departamento>
             <dte:Pais>GT</dte:Pais>
           </dte:DireccionReceptor>
         </dte:Receptor>
@@ -181,7 +190,7 @@ def generar_xml_dte(sales_invoice_doc):
       </dte:DatosEmision>
     </dte:DTE>
     <dte:Personalizado>
-      <dte:Personalizado1>{doc.name}</dte:Personalizado1>
+	  <dte:Personalizado1>{_xml_text(doc.name)}</dte:Personalizado1>
       <dte:Personalizado10/>
       <dte:Personalizado11/>
       <dte:Personalizado12/>
@@ -197,8 +206,8 @@ def generar_xml_dte(sales_invoice_doc):
       <dte:Personalizado21/>
       <dte:Personalizado3>Tienda</dte:Personalizado3>
       <dte:Personalizado4>2 FEL</dte:Personalizado4>
-      <dte:Personalizado5>{cardcode}</dte:Personalizado5>
-      <dte:Personalizado6>{nombre_cliente}</dte:Personalizado6>
+	  <dte:Personalizado5>{_xml_text(cardcode)}</dte:Personalizado5>
+	  <dte:Personalizado6>{_xml_text(nombre_cliente)}</dte:Personalizado6>
       <dte:Personalizado7/>
       <dte:Personalizado9>Tienda</dte:Personalizado9>
     </dte:Personalizado>
